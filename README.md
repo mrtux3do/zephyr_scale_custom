@@ -122,6 +122,55 @@ Now, you can run your tests with `mvn test` and the Zephyr Scale test execution 
 }
 ```
 
+## Data-driven tests with Serenity BDD
+
+When a test class runs with `SerenityParameterizedRunner` and `@UseTestDataFrom`, each row of the CSV file gets its own entry in `zephyrscale_result.json`.
+
+Use `#columnName` in `@TestCase(name = "")` to insert the value of a CSV column. JUnit 4.12 or later is required.
+
+```
+@RunWith(SerenityParameterizedRunner.class)
+@UseTestDataFrom("testdata/login.csv")
+public class LoginTest {
+
+    private String tcName;
+
+    public void setTcName(String tcName) {
+        this.tcName = tcName;
+    }
+
+    @Test
+    @TestCase(name = "Login - #tcName")
+    public void login() {
+    }
+
+}
+```
+
+With the rows `Valid user` and `Locked user` in the `tcName` column, the result is:
+
+```
+{
+   "version": 1,
+   "executions":[
+      {
+         "source":"LoginTest.login[0]",
+         "result":"Passed",
+         "testCase": {
+            "name": "Login - Valid user"
+         }
+      },
+      {
+         "source":"LoginTest.login[1]",
+         "result":"Passed",
+         "testCase": {
+            "name": "Login - Locked user"
+         }
+      }
+   ]
+}
+```
+
 ## Support
 
 For any issues or enquiries please get in touch with the Zephyr Scale team at SmartBear using the [support portal](https://support.smartbear.com/zephyr-scale/).

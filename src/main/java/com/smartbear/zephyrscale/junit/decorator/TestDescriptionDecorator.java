@@ -2,6 +2,7 @@ package com.smartbear.zephyrscale.junit.decorator;
 
 import com.smartbear.zephyrscale.junit.builder.CustomFormatTestCaseBuilder;
 import com.smartbear.zephyrscale.junit.customformat.CustomFormatTestCase;
+import com.smartbear.zephyrscale.junit.data.TestDataRow;
 import org.junit.runner.Description;
 
 public class TestDescriptionDecorator {
@@ -24,6 +25,10 @@ public class TestDescriptionDecorator {
     }
 
     private String getMethodName() {
+        if (TestDataRow.isDataDriven(description)) {
+            // Keep the row index, so that each CSV row has its own execution
+            return description.getMethodName();
+        }
         return description.getMethodName().replaceFirst(PARAMETERIZED_TEST_NAME_PATTERN, "");
     }
 
